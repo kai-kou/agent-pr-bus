@@ -29,7 +29,7 @@
 - 仕様: [docs/protocol.md](docs/protocol.md)
 - 最小要件と運用限界: [docs/minimum-requirements.md](docs/minimum-requirements.md)、[docs/limits.md](docs/limits.md)
 - 対象リポジトリ側の用意: [docs/setup-channel.md](docs/setup-channel.md)
-- エージェント別手順: [docs/agents/](docs/agents/)（Claude Duet / Claude Code、ChatGPT Work / Codex、Grok、Webhook 受信、汎用）
+- エージェント別手順: [docs/agents/](docs/agents/)（Meta Muse、Claude Duet / Claude Code、ChatGPT Work / Codex、Grok、Webhook 受信、汎用）。Meta Muse のように直接購読できない環境は、Webhook 受信を優先し、無理な場合だけポーリングにします（[docs/agents/meta-muse.md](docs/agents/meta-muse.md)）
 - 安全規則: [docs/safety.md](docs/safety.md)
 - 困ったとき: [docs/troubleshooting.md](docs/troubleshooting.md)
 
