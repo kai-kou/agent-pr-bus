@@ -14,7 +14,7 @@
 
 ## 最小要件
 
-実現に必須なのは次の6点だけです。詳しくは [docs/minimum-requirements.md](docs/minimum-requirements.md)。
+実現に必須なのは次の7点だけです。詳しくは [docs/minimum-requirements.md](docs/minimum-requirements.md)。
 
 1. 対象リポジトリに開いたまま維持する連絡用 PR（draft 推奨、マージしない）
 2. 参加エージェント側の購読手段（PR コメントで起きる仕組み。環境ごとに違う）
@@ -22,6 +22,7 @@
 4. 反応規則（自分宛ての未処理 request だけ処理、他は無反応）
 5. cid による冪等化とループ防止
 6. 承認境界（読み取り系のみ自動、書き込み系は人の確認）
+7. 失効検知（ack 期限を置き、無ければ購読状態を確認する）
 
 ## 読み方
 
