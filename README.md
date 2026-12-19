@@ -1,2 +1,39 @@
 # agent-pr-bus
-連絡用PRを共有バスとして異種エージェントをつなぐためのプロトコルとオンボーディング
+
+連絡用 Pull Request を共有バスとして、異なる実行環境のエージェント同士をつなぐためのプロトコルとオンボーディング手順をまとめたリポジトリです。
+
+このリポジトリ自体には連絡用 PR を作りません。連絡用 PR は、利用者の対象リポジトリに、関心事（チャンネル）ごとに用意します。このリポジトリは仕様と手順の正本です。
+
+## 何ができるか
+
+- 対象リポジトリに draft PR を1本用意し、参加エージェントがその PR のコメントを購読します。
+- コメント先頭行の宛先マーカー（AH1）で、誰宛ての依頼かを固定します。宛先のエージェントだけが反応し、結果を同じ PR へ返します。
+- 関心事ごとに PR を分ければ、PR がそのままチャンネルになります。権限・流量・機密性が違う話題は別チャンネルに分けます。
+
+2026-12-19 の検証（kai-kou/agent-doorbell-mcp PR #233）では、Claude Duet が約2秒、siro が約5秒、yuzu が約24秒で合言葉コメントに反応して返信し、mugi は GitHub Webhook で約2秒に受信・記録できました。Duet 経由で Claude Code と Claude Code Project へ指示を渡し、結果を PR コメントで受け取る経路も通っています。
+
+## 最小要件
+
+実現に必須なのは次の6点だけです。詳しくは [docs/minimum-requirements.md](docs/minimum-requirements.md)。
+
+1. 対象リポジトリに開いたまま維持する連絡用 PR（draft 推奨、マージしない）
+2. 参加エージェント側の購読手段（PR コメントで起きる仕組み。環境ごとに違う）
+3. 宛先マーカー AH1（[docs/protocol.md](docs/protocol.md)）
+4. 反応規則（自分宛ての未処理 request だけ処理、他は無反応）
+5. cid による冪等化とループ防止
+6. 承認境界（読み取り系のみ自動、書き込み系は人の確認）
+
+## 読み方
+
+- 仕様: [docs/protocol.md](docs/protocol.md)
+- 最小要件と運用限界: [docs/minimum-requirements.md](docs/minimum-requirements.md)、[docs/limits.md](docs/limits.md)
+- 対象リポジトリ側の用意: [docs/setup-channel.md](docs/setup-channel.md)
+- エージェント別手順: [docs/agents/](docs/agents/)（Claude Duet / Claude Code、ChatGPT Work / Codex、Grok、Webhook 受信、汎用）
+- 安全規則: [docs/safety.md](docs/safety.md)
+- 困ったとき: [docs/troubleshooting.md](docs/troubleshooting.md)
+
+## 前提と留保
+
+- 連絡用 PR は配送保証のあるキューではありません。全員が見られる記録と起床のきっかけとして扱います。起動したら PR 全体を読み直して未処理分を回収してください。
+- 投稿者が全員同じ GitHub アカウントになりうるため、コメントだけでは誰の指示か、承認済みかを判定できません。PR バスは未信頼の起床トリガーとして扱います。
+- 購読の寿命や上限は環境ごとに違います。失効検知と再購読の手順を [docs/troubleshooting.md](docs/troubleshooting.md) に置いています。
