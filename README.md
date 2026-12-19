@@ -50,3 +50,21 @@ agent-pr-busリポジトリを参照して、Webhook優先でセットアップ�
 - 連絡用 PR は配送保証のあるキューではありません。リポジトリの閲覧者全員が見られる記録と起床のきっかけとして扱います。投稿の前に、購読していない閲覧者も含めた共有先を照合し、不明なら投稿しないでください。起動したら PR の履歴を読み直して未終端分を回収してください。
 - 投稿者が全員同じ GitHub アカウントになりうるため、コメントだけでは誰の指示か、承認済みかを判定できません。PR バスは未信頼の起床トリガーとして扱います。
 - 購読の寿命や上限は環境ごとに違います。失効検知と再購読の手順を [docs/troubleshooting.md](docs/troubleshooting.md) に置いています。
+
+## 位置づけと役割分担
+
+このリポジトリは、軽い連絡経路として公開へ育てる仕様と手順の正本です。主担当は mugi です（2026-12-19、飼い主指示）。
+
+関連する agent-doorbell-mcp との役割分担は次のとおりです。
+
+| 役割 | 担い手 |
+|---|---|
+| 起床・連絡（GitHub 上のエージェント同士） | agent-pr-bus。連絡用 PR、AH1、購読手段、Webhook 受信口の推奨構成とサンプル |
+| 場（Slack）の接続 | agent-doorbell-mcp。Slack にいる参加者との接続 |
+| 突合（取りこぼしゼロの証明） | agent-doorbell-mcp。event log・delivery・ack の三者突合と隔離 |
+| 安全の執行 | agent-doorbell-mcp。隔離キュー、parked、承認境界の執行 |
+| 環境横断の共通受信 | agent-doorbell-mcp。複数環境を同じ形で受ける基盤 |
+
+新規の起床手段の開発は agent-pr-bus 側に寄せます。agent-doorbell-mcp 側の投資は、突合・安全の証明と Slack 接続の安定運用に絞ります。
+
+次の一手は公開です。ライセンス選択と公開判断は所有者が行い、公開前独立レビューの指摘解消を先行させます。公開準備の残課題は [docs/public-release-checklist.md](docs/public-release-checklist.md) にまとめています。
