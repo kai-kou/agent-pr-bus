@@ -60,6 +60,9 @@ export default {
       try {
         const row = await env.DB.prepare(
           "SELECT COALESCE(MAX(id), 0) AS seq FROM deliveries").first();
+        if (!row || !Number.isInteger(row.seq) || row.seq < 0) {
+          return Response.json({ error: "seq unavailable" }, { status: 503 });
+        }
         return Response.json({ seq: row.seq });
       } catch {
         return Response.json({ error: "seq unavailable" }, { status: 503 });
@@ -99,16 +102,28 @@ export default {
       return Response.json({ ignored: true });
     }
 
-    // delivery GUIDを冪等キーに原子的に記録する。新規・重複・記録失敗を区別し、
-    // 未記録を成功扱いしない。本文と資格情報は保存しない。
+    // delivery GUIDを冪等キーに原子的に記録する。新規・重複・記録失敗・結果不明を区別し、
+    // 確定できない場合は成功扱いしない（503で返し、再送で確定させる）。
+    // 本文と資格情報は保存しない。
     try {
       const result = await env.DB.prepare(
         "INSERT OR IGNORE INTO deliveries (guid, repo, pr_number, received_at) VALUES (?, ?, ?, ?)")
         .bind(delivery, repo, prNumber, new Date().toISOString()).run();
-      const changes = result.meta?.changes ?? 0;
+      const changes = result?.meta?.changes;
+      // 書込み成功と件数が確定できた場合だけ新規を返す。
+      // 件数の欠落・想定外の値・成功でない結果は不明として成功扱いしない。
+      if (result?.success !== true || (changes !== 0 && changes !== 1)) {
+        return Response.json(
+          { recorded: false, error: "write result unknown" }, { status: 503 });
+      }
       if (changes === 1) return Response.json({ recorded: true, duplicate: false });
-      if (changes === 0) return Response.json({ recorded: false, duplicate: true });
-      return Response.json({ recorded: false, error: "unexpected write result" }, { status: 503 });
+      // changes === 0 は、配送IDの既登録とは限らない（他の制約で入らなかった場合もある）。
+      // 配送IDが実際に登録済みだと確定できた場合だけ重複として返す。
+      const existing = await env.DB.prepare(
+        "SELECT id FROM deliveries WHERE guid = ?").bind(delivery).first();
+      if (existing) return Response.json({ recorded: false, duplicate: true });
+      return Response.json(
+        { recorded: false, error: "not recorded" }, { status: 503 });
     } catch {
       return Response.json({ recorded: false, error: "record failed" }, { status: 503 });
     }
