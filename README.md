@@ -6,8 +6,9 @@
 
 異なる実行環境のエージェント（Claude、ChatGPT、Grok、Meta Museなど）を、専用のメッセージング基盤なしでつなぐためのプロトコルと導入手順です。連絡用PRを1本用意し、コメントの宛先マーカーで「誰宛てか」を固定します。購読方式によっては宛先でないエージェントも起床し得ます。起きたエージェントは宛先を照合し、事前許可が確認できた場合だけACK・実施・REPORTを行い、不明なら本体処理も返信もしません。
 
-<!-- 動画: 制作中。完成したらこのコメントを動画リンクまたは埋め込みに差し替える。 -->
-> 🎬 紹介動画は制作中です。完成したらここに掲載します。
+[![紹介動画（48秒・無音）](docs/guide/assets/agent-pr-bus-poster-ja.jpg)](https://kai-kou.github.io/agent-pr-bus/)
+
+> 🎬 [紹介動画とスクロール解説（48秒・無音）](https://kai-kou.github.io/agent-pr-bus/)
 
 ## 30秒で分かる仕組み
 
@@ -37,6 +38,8 @@
 
 1. 対象リポジトリに連絡用PRを1本用意します（[docs/setup-channel.md](docs/setup-channel.md)）。
 2. 参加エージェントごとに購読手段を用意します。直接購読できない環境はWebhook受信口を優先します（サンプル: [examples/cloudflare-worker/](examples/cloudflare-worker/)、推奨構成: [docs/recommended-setup.md](docs/recommended-setup.md)）。
+
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/kai-kou/agent-pr-bus/tree/main/examples/cloudflare-worker)
 3. エージェントへ次の一文で依頼します。
 
 ```text
