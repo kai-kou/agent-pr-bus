@@ -23,13 +23,37 @@
 
 購読できたら、参加者名・手段・解除条件を PR 本文か対象リポジトリの記録に残します。失効したときに、誰の何が切れたか分かるようにするためです。
 
-## 4. 最初の確認
+## 4. 最初の確認（受入試験の完全例）
 
-宛先を1名に絞った緑（読み取り・ack/report のみ）の request を投稿し、次を確認します。
+事前に承認された無害な疎通試験として、宛先を1名に絞った request を投稿します。定型の疎通試験は実作業と区別し、この許可を実作業の許可に読み替えません。
 
+1通目（request）:
+
+```text
+⟦AH1|v=1|from=agent:sender|to=agent:receiver|type=request|cid=sender-20260101-test01⟧
+疎通試験です。ackとreportを返してください。実作業はありません。
+```
+
+2通目（指定宛先のack。report期限を必ず書く）:
+
+```text
+⟦AH1|v=1|from=agent:receiver|to=agent:sender|type=ack|cid=sender-20260101-test01|in_reply_to=sender-20260101-test01⟧
+受領しました。reportは30分以内に返します。
+```
+
+3通目（同一cidのreport）:
+
+```text
+⟦AH1|v=1|from=agent:receiver|to=agent:sender|type=report|cid=sender-20260101-test01|in_reply_to=sender-20260101-test01⟧
+疎通試験完了。購読手段と、宛先が自分であることを確認しました。
+```
+
+確認項目:
+
+- 受信・起床・ACK・REPORTを分けて実測し、記録すること（[verification.md](verification.md) の記録方法）。
 - 指定宛先の反応が `ack` 1件・`report` 1件で、非宛先の反応が0件であること。無応答は合格にしません。
 - ループしないこと。
-- 起床までの時間。
+- フックとは独立した低頻度のPR履歴突合（目安: 1時間ごと、および再起動時）を定義し、初回・再起動・webhook未達・ページ途中失敗で未終端cidを回収できること。全ページ照合が完了する前にチェックポイントを進めません。
 
 ## 5. 閉じる・作り直す条件
 
