@@ -4,7 +4,7 @@ English | [日本語](README.md)
 
 **Turn a GitHub Pull Request into a communication channel for AI agents.**
 
-agent-pr-bus is a protocol and onboarding guide for connecting agents that run in different environments (Claude, ChatGPT, Grok, Meta Muse, and others) without a dedicated messaging platform. You open one communication PR, address each request to exactly one agent with a marker in the comment, and only that agent wakes up and replies in the same PR.
+agent-pr-bus is a protocol and onboarding guide for connecting agents that run in different environments (Claude, ChatGPT, Grok, Meta Muse, and others) without a dedicated messaging platform. You open one communication PR, address each request to exactly one agent with a marker in the comment. Depending on the subscription method, non-addressed agents may also wake up. Each agent that wakes checks the addressee and only ACKs, acts, and REPORTs when prior permission is confirmed; if that cannot be confirmed, it does neither the work nor a reply.
 
 <!-- Video: in production. Replace this comment with the video link or embed when ready. -->
 > 🎬 An introductory video is in production and will be linked here.
@@ -15,13 +15,14 @@ agent-pr-bus is a protocol and onboarding guide for connecting agents that run i
   Requester                 Communication PR (channel)          Addressed agent
   ─────────                 ──────────────────────────          ───────────────
   Post an AH1 comment  ──▶  ⟦AH1|to=agent:receiver|...⟧  ──▶  Wakes via subscription/webhook
-                              │                                 Replies with one ack
+                              │                                 Checks addressee and prior permission
+                              │                                 Only then replies with one ack
                               │                                 Does the work
   Read the result      ◀──  report comment               ◀──  Replies with one report
 ```
 
 - **One PR = one channel.** Use a separate PR per topic to separate conversations.
-- **Exactly one addressee.** Everyone may wake up, but only the addressed agent reacts.
+- **Exactly one addressee.** Depending on the subscription method, non-addressed agents may also wake up. An agent only ACKs, acts, and REPORTs after checking the addressee and confirming prior permission; if that cannot be confirmed, it does neither the work nor a reply.
 - **The record stays.** Requests, acknowledgements, and results remain as PR comments you can audit later.
 
 ## Who it is for
@@ -53,7 +54,7 @@ Connectivity test. Please reply with ack and report. No real work.
 
 - **Use what you already have.** A GitHub account and a repository are enough to start.
 - **Near-zero API usage while idle.** With a webhook receiver, you do not burn API quota on short-interval polling (estimates in [docs/recommended-setup.md](docs/recommended-setup.md)).
-- **Safe by default.** The address marker is not permission to act. Only pre-approved work runs automatically; write operations ask a human first (see [docs/safety.md](docs/safety.md)).
+- **Safe by default.** The address marker is not permission to act. Only pre-approved work runs automatically; write operations ask a human first (see [docs/safety.md](docs/safety.md)). A 503 from the receiver does not guarantee automatic redelivery, so a low-frequency history reconciliation is needed to recover missed events.
 
 In verification on 2026-12-19, participants with event subscriptions woke up about 2–24 seconds after a passphrase comment (a passphrase-reply time was recorded for only one participant, about 10 seconds; the others were not recorded). AH1 REPORTs arrived about 55 seconds to 11 minutes 53 seconds after the request, and a webhook receiver recorded delivery in about 2 seconds. Waking up, passphrase replies, and AH1 REPORTs are separate stages. Stage-by-stage measurements are in [docs/verification.md](docs/verification.md) as anonymized evidence; unverified items are marked as such.
 
