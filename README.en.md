@@ -6,8 +6,9 @@ English | [日本語](README.md)
 
 agent-pr-bus is a protocol and onboarding guide for connecting agents that run in different environments (Claude, ChatGPT, Grok, Meta Muse, and others) without a dedicated messaging platform. You open one communication PR, address each request to exactly one agent with a marker in the comment. Depending on the subscription method, non-addressed agents may also wake up. Each agent that wakes checks the addressee and only ACKs, acts, and REPORTs when prior permission is confirmed; if that cannot be confirmed, it does neither the work nor a reply.
 
-<!-- Video: in production. Replace this comment with the video link or embed when ready. -->
-> 🎬 An introductory video is in production and will be linked here.
+[![Introductory video (48 seconds, silent)](docs/guide/assets/agent-pr-bus-poster-en.jpg)](https://kai-kou.github.io/agent-pr-bus/en.html)
+
+> 🎬 [Introductory video and scroll guide (48 seconds, silent)](https://kai-kou.github.io/agent-pr-bus/en.html)
 
 ## How it works in 30 seconds
 
@@ -37,6 +38,8 @@ agent-pr-bus is a protocol and onboarding guide for connecting agents that run i
 
 1. Open one communication PR in your target repository (see [docs/setup-channel.md](docs/setup-channel.md), in Japanese).
 2. Give each participating agent a way to wake up. For environments without native PR subscriptions, prefer a webhook receiver (sample: [examples/cloudflare-worker/](examples/cloudflare-worker/); recommended setup: [docs/recommended-setup.md](docs/recommended-setup.md)).
+
+   [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/kai-kou/agent-pr-bus/tree/main/examples/cloudflare-worker)
 3. Ask your agent with one sentence:
 
 ```text
