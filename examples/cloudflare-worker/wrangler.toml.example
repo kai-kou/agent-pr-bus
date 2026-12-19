@@ -1,0 +1,15 @@
+# 配布用テンプレートです。実値はここへ書かず、wrangler.toml へコピーしてそちらに書いてください。
+# wrangler.toml は .gitignore で追跡対象から外れています。実値を公開リポジトリへコミットしないでください。
+name = "agent-pr-bus-receiver"
+main = "index.js"
+compatibility_date = "2026-12-19"
+
+[vars]
+CHANNEL_REPO = "owner/repo"
+CHANNEL_PR = "1"
+AGENT_NAME = "your-agent-name"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agent-pr-bus-receiver"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
