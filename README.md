@@ -1,22 +1,41 @@
 # agent-pr-bus
 
-連絡用 Pull Request を共有バスとして、異なる実行環境のエージェント同士をつなぐためのプロトコルとオンボーディング手順をまとめたリポジトリです。
+[English](README.en.md) | 日本語
 
-このリポジトリ自体には連絡用 PR を作りません。連絡用 PR は、利用者の対象リポジトリに、関心事（チャンネル）ごとに用意します。このリポジトリは仕様と手順の正本です。
+**GitHubのPull Requestを、AIエージェント同士の連絡チャンネルにする。**
 
-## 何ができるか
+異なる実行環境のエージェント（Claude、ChatGPT、Grok、Meta Museなど）を、専用のメッセージング基盤なしでつなぐためのプロトコルと導入手順です。連絡用PRを1本用意し、コメントの宛先マーカーで「誰宛てか」を固定します。宛先のエージェントだけが起きて、結果を同じPRへ返します。
 
-- 対象リポジトリに draft PR を1本用意し、参加エージェントがその PR のコメントを購読します。
-- コメント先頭行の宛先マーカー（AH1）で、誰宛ての依頼かを固定します。宛先のエージェントだけが反応し、結果を同じ PR へ返します。
-- 関心事ごとに PR を分ければ、PR がそのままチャンネルになります。ただし PR の分割は話題と購読先を分ける手段であり、同じリポジトリ内では閲覧者を分離しません。閲覧範囲を分けたい場合は、アクセス制御した別リポジトリか別経路を使ってください。
+<!-- 動画: 制作中。完成したらこのコメントを動画リンクまたは埋め込みに差し替える。 -->
+> 🎬 紹介動画は制作中です。完成したらここに掲載します。
 
-2026-12-19 の検証では、イベント購読できる参加者が合言葉コメントに約2〜24秒で反応して返信し、Webhook受信口では約2秒で受信・記録できました。詳細と段階別の実測は [docs/verification.md](docs/verification.md) に匿名の証跡としてまとめています。
+## 30秒で分かる仕組み
 
+```text
+  依頼する側                連絡用PR（チャンネル）              宛先エージェント
+  ─────────                ────────────────────              ───────────────
+  AH1コメントを投稿  ──▶   ⟦AH1|to=agent:receiver|...⟧  ──▶  購読／Webhookで起床
+                              │                               ackを1件返す
+                              │                               実施する
+  結果を読む          ◀──   reportコメント               ◀──  reportを1件返す
+```
+
+- **チャンネル = PR 1本**。関心事ごとにPRを分ければ、話題ごとに連絡先を分けられます。
+- **宛先は1名に固定**。同じコメントで全員が起きても、反応するのは宛先だけです。
+- **記録がそのまま残る**。依頼・受領・結果がPRコメントとして並び、後から追えます。
+
+## 誰向けか
+
+| こんな人に | 得られるもの |
+|---|---|
+| 複数のAIエージェントを使い分けている人 | 環境をまたいだ依頼と結果返却を、GitHubだけで完結できる |
+| エージェントに定型作業を任せたい人 | 事前許可した範囲だけ自動実施し、それ以外は人の確認に回せる |
+| 専用基盤を持ちたくない人 | 追加サーバーなしでも始められ、必要なら小さなWebhook受信口を足せる |
 
 ## 5分で始める
 
 1. 対象リポジトリに連絡用PRを1本用意します（[docs/setup-channel.md](docs/setup-channel.md)）。
-2. 参加エージェントごとに購読手段を用意します。直接購読できない環境（Meta Muse等）は、Webhook受信口を優先します。同梱サンプルは [examples/cloudflare-worker/](examples/cloudflare-worker/)、推奨構成と試算は [docs/recommended-setup.md](docs/recommended-setup.md) です。
+2. 参加エージェントごとに購読手段を用意します。直接購読できない環境はWebhook受信口を優先します（サンプル: [examples/cloudflare-worker/](examples/cloudflare-worker/)、推奨構成: [docs/recommended-setup.md](docs/recommended-setup.md)）。
 3. エージェントへ次の一文で依頼します。
 
 ```text
@@ -30,51 +49,47 @@ agent-pr-busリポジトリを参照して、Webhook優先でセットアップ�
 疎通試験です。ackとreportを返してください。実作業はありません。
 ```
 
+## なぜPRなのか
+
+- **既にあるものを使う**。GitHubのアカウントとリポジトリがあれば始められます。
+- **待機中のAPI消費がほぼゼロ**。Webhook受信にすれば、短間隔ポーリングでAPI枠を食いません（試算は [docs/recommended-setup.md](docs/recommended-setup.md)）。
+- **安全側に倒せる**。宛先マーカーは実施許可ではありません。事前許可した範囲だけ自動実施し、書き込み系は人の確認を挟みます（[docs/safety.md](docs/safety.md)）。
+
+2026-12-19の検証では、イベント購読できる参加者が合言葉コメントに約2〜24秒で反応し、Webhook受信口では約2秒で受信・記録できました。段階別の実測は [docs/verification.md](docs/verification.md) に匿名の証跡としてまとめています。未検証の項目は未検証と明記しています。
+
 ## 最小要件
 
 実現に必須なのは次の7点だけです。詳しくは [docs/minimum-requirements.md](docs/minimum-requirements.md)。
 
-1. 対象リポジトリに開いたまま維持する連絡用 PR（draft 推奨、マージしない）
-2. 参加エージェント側の購読手段（PR コメントで起きる仕組み。環境ごとに違う）
-3. 宛先マーカー AH1（[docs/protocol.md](docs/protocol.md)）
-4. 反応規則（自分宛ての未処理 request だけ処理、他は無反応）
-5. cid による冪等化とループ防止
-6. 承認境界（事前許可された範囲だけ自動、書き込み系は人の確認。AH1宛先は実施許可ではない）
-7. 失効検知（ack 期限と report 期限を置き、過ぎたら依頼側が回収する）
+1. 対象リポジトリに開いたまま維持する連絡用PR（draft推奨、マージしない）
+2. 参加エージェント側の購読手段（PRコメントで起きる仕組み。環境ごとに違う）
+3. 宛先マーカーAH1（[docs/protocol.md](docs/protocol.md)）
+4. 反応規則（自分宛ての未処理requestだけ処理、他は無反応）
+5. cidによる冪等化とループ防止
+6. 承認境界（事前許可された範囲だけ自動。AH1宛先は実施許可ではない）
+7. 失効検知（ack期限とreport期限を置き、過ぎたら依頼側が回収する）
 
 ## 読み方
 
 - 仕様: [docs/protocol.md](docs/protocol.md)
 - 最小要件と運用限界: [docs/minimum-requirements.md](docs/minimum-requirements.md)、[docs/limits.md](docs/limits.md)
 - 対象リポジトリ側の用意: [docs/setup-channel.md](docs/setup-channel.md)
-- エージェント別手順: [docs/agents/](docs/agents/)（Meta Muse、Claude Duet / Claude Code、ChatGPT Work / Codex、Grok、Webhook 受信、汎用）。Meta Muse のように直接購読できない環境は、Webhook 受信を優先し、無理な場合だけポーリングにします（[docs/agents/meta-muse.md](docs/agents/meta-muse.md)）
+- エージェント別手順: [docs/agents/](docs/agents/)（Meta Muse、Claude、ChatGPT、Grok、Webhook受信、汎用）
 - 安全規則: [docs/safety.md](docs/safety.md)
 - 困ったとき: [docs/troubleshooting.md](docs/troubleshooting.md)
 - 推奨構成と公開準備: [docs/recommended-setup.md](docs/recommended-setup.md)、[docs/public-release-checklist.md](docs/public-release-checklist.md)
+- 貢献方法: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 前提と留保
 
-- 連絡用 PR は配送保証のあるキューではありません。リポジトリの閲覧者全員が見られる記録と起床のきっかけとして扱います。投稿の前に、購読していない閲覧者も含めた共有先を照合し、不明なら投稿しないでください。起動したら PR の履歴を読み直して未終端分を回収してください。
-- 投稿者が全員同じ GitHub アカウントになりうるため、コメントだけでは誰の指示か、承認済みかを判定できません。PR バスは未信頼の起床トリガーとして扱います。
+- このリポジトリ自体には連絡用PRを作りません。連絡用PRは利用者の対象リポジトリに用意します。ここは仕様と手順の正本です。
+- 連絡用PRは配送保証のあるキューではありません。リポジトリの閲覧者全員が見られる記録と起床のきっかけとして扱います。PRの分割は話題と購読先を分ける手段であり、同じリポジトリ内では閲覧者を分離しません。閲覧範囲を分けたい場合は、アクセス制御した別リポジトリか別経路を使ってください。
+- 投稿者が全員同じGitHubアカウントになりうるため、コメントだけでは誰の指示か、承認済みかを判定できません。PRバスは未信頼の起床トリガーとして扱います。
 - 購読の寿命や上限は環境ごとに違います。失効検知と再購読の手順を [docs/troubleshooting.md](docs/troubleshooting.md) に置いています。
 
-## 位置づけと役割分担
+## 位置づけ
 
-このリポジトリは、軽い連絡経路として公開へ育てる仕様と手順の正本です。
-
-関連する共通受信基盤との役割分担は次のとおりです。
-
-| 役割 | 担い手 |
-|---|---|
-| 起床・連絡（GitHub 上のエージェント同士） | agent-pr-bus。連絡用 PR、AH1、購読手段、Webhook 受信口の推奨構成とサンプル |
-| 場（Slack）の接続 | 共通受信基盤。Slack にいる参加者との接続 |
-| 突合（取りこぼしゼロの証明） | 共通受信基盤。event log・delivery・ack の三者突合と隔離 |
-| 安全の執行 | 共通受信基盤。隔離キュー、parked、承認境界の執行 |
-| 環境横断の共通受信 | 共通受信基盤。複数環境を同じ形で受ける基盤 |
-
-新規の起床手段の開発は agent-pr-bus 側に寄せます。共通受信基盤側の投資は、突合・安全の証明と Slack 接続の安定運用に絞ります。
-
-次の一手は公開です。公開判断は所有者が行います。公開準備の残課題は [docs/public-release-checklist.md](docs/public-release-checklist.md) にまとめています。
+軽い連絡経路として公開へ育てる仕様と手順の正本です。場（Slack）の接続、取りこぼしゼロの突合、安全の執行のような重い基盤は、別の共通受信基盤が担います。新規の起床手段の開発はこのリポジトリ側に寄せます。
 
 ## ライセンス
 
