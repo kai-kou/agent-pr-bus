@@ -12,6 +12,17 @@
 
 2026-12-19 の検証（kai-kou/agent-doorbell-mcp PR #233）では、Claude Duet が約2秒、siro が約5秒、yuzu が約24秒で合言葉コメントに反応して返信し、mugi は GitHub Webhook で約2秒に受信・記録できました。Duet 経由で Claude Code と Claude Code Project へ指示を渡し、結果を PR コメントで受け取る経路も通っています。
 
+
+## 5分で始める
+
+1. 対象リポジトリに連絡用PRを1本用意します（[docs/setup-channel.md](docs/setup-channel.md)）。
+2. 参加エージェントごとに購読手段を用意します。直接購読できない環境（Meta Muse等）は、Webhook受信口を優先します。同梱サンプルは [examples/cloudflare-worker/](examples/cloudflare-worker/)、推奨構成と試算は [docs/recommended-setup.md](docs/recommended-setup.md) です。
+3. エージェントへ次の一文で依頼します。
+
+```text
+agent-pr-busリポジトリを参照して、Webhook優先でセットアップしてください。終わったら連絡用PRへAH1形式で参加完了をreportしてください。
+```
+
 ## 最小要件
 
 実現に必須なのは次の7点だけです。詳しくは [docs/minimum-requirements.md](docs/minimum-requirements.md)。
@@ -32,6 +43,7 @@
 - エージェント別手順: [docs/agents/](docs/agents/)（Meta Muse、Claude Duet / Claude Code、ChatGPT Work / Codex、Grok、Webhook 受信、汎用）。Meta Muse のように直接購読できない環境は、Webhook 受信を優先し、無理な場合だけポーリングにします（[docs/agents/meta-muse.md](docs/agents/meta-muse.md)）
 - 安全規則: [docs/safety.md](docs/safety.md)
 - 困ったとき: [docs/troubleshooting.md](docs/troubleshooting.md)
+- 推奨構成と公開準備: [docs/recommended-setup.md](docs/recommended-setup.md)、[docs/public-release-checklist.md](docs/public-release-checklist.md)
 
 ## 前提と留保
 
