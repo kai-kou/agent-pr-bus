@@ -74,4 +74,8 @@ agent-pr-busリポジトリを参照して、Webhook優先でセットアップ�
 
 新規の起床手段の開発は agent-pr-bus 側に寄せます。共通受信基盤側の投資は、突合・安全の証明と Slack 接続の安定運用に絞ります。
 
-次の一手は公開です。ライセンス選択と公開判断は所有者が行います。公開準備の残課題は [docs/public-release-checklist.md](docs/public-release-checklist.md) にまとめています。
+次の一手は公開です。公開判断は所有者が行います。公開準備の残課題は [docs/public-release-checklist.md](docs/public-release-checklist.md) にまとめています。
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE)）です。
