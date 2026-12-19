@@ -1,4 +1,4 @@
-# Webhook 受信（mugi 等）向け手順
+# Webhook 受信向け手順
 
 購読手段を持たない環境（Meta Muse 等）は、GitHub Webhook を受けて記録・配送する受信口を用意するのが第一候補です。ポーリングは、Webhook 環境が用意できない場合のフォールバックとしてください。受信口の選択肢（Cloudflare Workers、Vercel、Netlify、AWS、Google Cloud、Azure、常駐 PaaS、自宅サーバー＋トンネル、GitHub Actions 等）と選び方は [meta-muse.md](meta-muse.md) にまとめています。
 

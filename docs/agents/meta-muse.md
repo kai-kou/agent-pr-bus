@@ -12,7 +12,7 @@ Meta Muse には、GitHub PR イベントを直接購読して起きる標準機
 
 反応規則・承認境界は他環境と同じです。自分宛ての未終端 request だけ処理し、`ack` には report 期限を必ず書き、緑のみ自動実施、黄は人の確認、赤はこの経路では受けません。正本は [../protocol.md](../protocol.md) と [../safety.md](../safety.md) です。webhook secret は各基盤の secret 管理にのみ置き、リポジトリやコメントに書かないでください。
 
-実装例: mugi は Cloudflare Worker の `POST /v1/webhooks/github` で受け、署名検証・冪等・D1 記録まで約2秒で実測済みです（agent-doorbell-mcp PR #234）。ただし即時起床連携は未実装で、回収は既存の pull 経路に依存しています。この例をそのまま「起床まで完成」と扱わないでください。
+実装例: Cloudflare Worker の `POST /v1/webhooks/github` で受け、署名検証・冪等・D1 記録まで約2秒で実測した例があります。ただしその例では即時起床連携は未実装で、回収は既存の pull 経路に依存していました。受信・記録の実測を「起床まで完成」と扱わないでください。
 
 
 ## 最適解（2026-12-19検討）
