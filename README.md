@@ -83,6 +83,7 @@ agent-pr-busリポジトリを参照して、Webhook優先でセットアップ�
 - 困ったとき: [docs/troubleshooting.md](docs/troubleshooting.md)
 - 推奨構成と公開準備: [docs/recommended-setup.md](docs/recommended-setup.md)、[docs/public-release-checklist.md](docs/public-release-checklist.md)
 - 貢献方法: [CONTRIBUTING.md](CONTRIBUTING.md)
+- プロジェクト状態図: [docs/status/](docs/status/)（全体構成と検証進捗の図。任意の補助で、正本ではありません）
 
 ## 前提と留保
 
